@@ -10,50 +10,29 @@ import { useCart } from "@/hooks/useCart";
 import { motionDuration, motionEase } from "@/lib/motion";
 
 export function CartDrawer() {
-  const {
-    lines,
-    totals,
-    isOpen,
-    isEmpty,
-    formatMoney,
-    close,
-  } = useCart();
+  const { lines, totals, isOpen, isEmpty, formatMoney, close } = useCart();
   const isMobile = useIsMobile();
   const panelRef = useRef<HTMLElement>(null);
-  const backdropRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const panel = panelRef.current;
-    const backdrop = backdropRef.current;
-    if (!panel || !backdrop) return;
-
+    if (!panel) return;
     const inner = panel.querySelector(".cart-drawer__inner");
     if (!inner) return;
 
     if (isOpen) {
-      gsap.set(panel, { autoAlpha: 1 });
-      gsap.fromTo(
-        backdrop,
-        { autoAlpha: 0 },
-        {
-          autoAlpha: 1,
-          duration: motionDuration(0.28),
-          ease: motionEase("power2.out"),
-          overwrite: true,
-        },
-      );
       gsap.fromTo(
         inner,
         {
-          y: isMobile ? "100%" : 0,
-          x: isMobile ? 0 : 48,
-          autoAlpha: isMobile ? 1 : 0.7,
+          y: isMobile ? 28 : 0,
+          x: isMobile ? 0 : 36,
+          autoAlpha: 0.75,
         },
         {
           y: 0,
           x: 0,
           autoAlpha: 1,
-          duration: motionDuration(0.42),
+          duration: motionDuration(0.4),
           ease: motionEase("power3.out"),
           overwrite: true,
         },
@@ -61,31 +40,20 @@ export function CartDrawer() {
       return;
     }
 
-    gsap.to(backdrop, {
-      autoAlpha: 0,
-      duration: motionDuration(0.25),
-      ease: motionEase("power2.in"),
-      overwrite: true,
-    });
     gsap.to(inner, {
-      y: isMobile ? "100%" : 0,
-      x: isMobile ? 0 : 40,
-      duration: motionDuration(0.32),
+      y: isMobile ? 16 : 0,
+      x: isMobile ? 0 : 18,
+      duration: motionDuration(0.28),
       ease: motionEase("power2.in"),
       overwrite: true,
-      onComplete: () => {
-        gsap.set(panel, { autoAlpha: 0 });
-      },
     });
   }, [isOpen, isMobile]);
 
   useEffect(() => {
     if (!isOpen) return;
-
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
     };
-
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, close]);
@@ -98,7 +66,6 @@ export function CartDrawer() {
       aria-hidden={!isOpen}
     >
       <button
-        ref={backdropRef}
         type="button"
         className="cart-backdrop"
         aria-label="Close cart backdrop"
@@ -140,11 +107,7 @@ export function CartDrawer() {
                   Your cart is empty. Explore the showroom and add a piece you
                   love.
                 </p>
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={close}
-                >
+                <button type="button" className="btn-secondary" onClick={close}>
                   Continue Shopping
                 </button>
               </div>
@@ -162,11 +125,7 @@ export function CartDrawer() {
               Shipping and taxes calculated at checkout.
             </p>
             <div className="cart-drawer__actions">
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={close}
-              >
+              <button type="button" className="btn-secondary" onClick={close}>
                 Continue Shopping
               </button>
               {isEmpty ? (
@@ -174,11 +133,7 @@ export function CartDrawer() {
                   Checkout
                 </button>
               ) : (
-                <Link
-                  href="/checkout"
-                  className="btn-primary"
-                  onClick={close}
-                >
+                <Link href="/checkout" className="btn-primary" onClick={close}>
                   Checkout
                 </Link>
               )}

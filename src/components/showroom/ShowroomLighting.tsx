@@ -41,17 +41,21 @@ function AimedSpot({
 
 export function ShowroomLighting() {
   const isMobile = useIsMobile();
-  const shadowMapSize = isMobile ? 1024 : 2048;
+  const shadowMapSize = isMobile ? 512 : 2048;
 
   return (
     <>
-      <ambientLight intensity={0.42} color="#FFF2E0" />
-      <hemisphereLight intensity={0.35} color="#FFE8C8" groundColor="#8A7A62" />
+      <ambientLight intensity={isMobile ? 0.55 : 0.42} color="#FFF2E0" />
+      <hemisphereLight
+        intensity={isMobile ? 0.42 : 0.35}
+        color="#FFE8C8"
+        groundColor="#8A7A62"
+      />
 
       <directionalLight
         castShadow={!isMobile}
         position={[2.5, 5.5, 2]}
-        intensity={1.05}
+        intensity={isMobile ? 0.9 : 1.05}
         color="#FFE4C4"
         shadow-mapSize-width={shadowMapSize}
         shadow-mapSize-height={shadowMapSize}
@@ -67,29 +71,39 @@ export function ShowroomLighting() {
         position={[-1.4, 3.05, -1.2]}
         target={[-1.2, 1.2, -2.05]}
         angle={0.38}
-        intensity={isMobile ? 18 : 28}
+        intensity={isMobile ? 14 : 28}
         castShadow={!isMobile}
       />
       <AimedSpot
         position={[1.3, 3.05, -1.2]}
         target={[1.2, 1.2, -2.05]}
         angle={0.38}
-        intensity={isMobile ? 18 : 28}
-      />
-      <AimedSpot
-        position={[-2.2, 2.9, 0.3]}
-        target={[-3.3, 1.5, 0.2]}
-        angle={0.5}
-        intensity={isMobile ? 12 : 20}
-      />
-      <AimedSpot
-        position={[2.2, 2.9, 0.2]}
-        target={[3.3, 1.4, 0]}
-        angle={0.55}
-        intensity={isMobile ? 12 : 22}
+        intensity={isMobile ? 14 : 28}
       />
 
-      <pointLight position={[0, 2.4, 1.2]} intensity={4} color="#FFDDB8" distance={8} />
+      {!isMobile && (
+        <>
+          <AimedSpot
+            position={[-2.2, 2.9, 0.3]}
+            target={[-3.3, 1.5, 0.2]}
+            angle={0.5}
+            intensity={20}
+          />
+          <AimedSpot
+            position={[2.2, 2.9, 0.2]}
+            target={[3.3, 1.4, 0]}
+            angle={0.55}
+            intensity={22}
+          />
+        </>
+      )}
+
+      <pointLight
+        position={[0, 2.4, 1.2]}
+        intensity={isMobile ? 5.5 : 4}
+        color="#FFDDB8"
+        distance={8}
+      />
     </>
   );
 }

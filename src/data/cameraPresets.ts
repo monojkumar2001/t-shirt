@@ -120,35 +120,45 @@ export function getProductFocusPreset(
 ): CameraPreset {
   const [x, y, z] = product.position;
   const closer = isMobile ? 0.85 : 1;
+  // Desktop panel sits on the right — bias framing so the product stays clear
+  const panelBiasX = isMobile ? 0 : -0.35;
 
   switch (product.category) {
     case "clothing":
       return {
         position: [
-          x,
+          x + panelBiasX * 0.4,
           Math.min(y + 0.08, 2.1),
-          Math.min(z + 1.55 * closer, isMobile ? 0.85 : 1.2),
+          Math.min(z + 1.55 * closer, isMobile ? 0.85 : 1.35),
         ],
-        target: [x, y - 0.12, z],
-        fov: isMobile ? 36 : 32,
+        target: [x + panelBiasX * 0.15, y - 0.08, z],
+        fov: isMobile ? 36 : 34,
       };
     case "caps":
       return {
-        position: [Math.min(x + 1.25 * closer, -1.6), y, z],
+        position: [Math.min(x + 1.35 * closer, -1.45), y, z + panelBiasX * 0.2],
         target: [x, y, z],
-        fov: isMobile ? 34 : 30,
+        fov: isMobile ? 34 : 32,
       };
     case "shoes":
       return {
-        position: [Math.max(x - 1.35 * closer, 1.55), y + 0.05, z],
-        target: [x, y, z],
-        fov: isMobile ? 34 : 30,
+        position: [
+          Math.max(x - 1.55 * closer, 1.35),
+          y + 0.08,
+          z + panelBiasX * 0.25,
+        ],
+        target: [x, y + 0.02, z],
+        fov: isMobile ? 34 : 32,
       };
     case "bags":
       return {
-        position: [Math.max(x - 1.4 * closer, 1.5), y + 0.05, z + 0.1],
+        position: [
+          Math.max(x - 1.55 * closer, 1.3),
+          y + 0.06,
+          z + 0.15 + panelBiasX * 0.2,
+        ],
         target: [x, y, z],
-        fov: isMobile ? 34 : 30,
+        fov: isMobile ? 34 : 32,
       };
     default:
       return getCategoryPreset("all", isMobile);

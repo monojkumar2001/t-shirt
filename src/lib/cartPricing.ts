@@ -1,4 +1,5 @@
 import { getProductById } from "@/data/products";
+import { getProductColor, getVariantImage } from "@/lib/productVariants";
 import type {
   CartItem,
   CartLine,
@@ -46,10 +47,7 @@ export function resolveCartLine(item: CartItem): CartLine | null {
   const product = getProductById(item.productId);
   if (!product) return null;
 
-  const color =
-    product.colors.find((entry) => entry.id === item.colorId) ??
-    product.colors[0];
-
+  const color = getProductColor(product, item.colorId);
   const unitPrice = product.price;
   const lineSubtotal = unitPrice * item.quantity;
 
@@ -58,7 +56,7 @@ export function resolveCartLine(item: CartItem): CartLine | null {
     key: getCartItemKey(item),
     product,
     color,
-    image: color?.image ?? product.images[0] ?? product.model.src,
+    image: getVariantImage(product, item.colorId),
     unitPrice,
     lineSubtotal,
   };

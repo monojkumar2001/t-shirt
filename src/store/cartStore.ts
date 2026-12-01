@@ -1,13 +1,20 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { getCartItemKey } from "@/lib/cartPricing";
+import { getProductById } from "@/data/products";
+import { getCartItemKey, getCartQuantity } from "@/lib/cartPricing";
 import {
   clearCartStorage,
   readCartItemsFromStorage,
   writeCartItemsToStorage,
 } from "@/lib/cartStorage";
+import { getSizeStock } from "@/lib/productVariants";
 import type { CartItem, CartVariantKey } from "@/types";
+
+/** Badge helper used by StoreChrome and cart UI */
+export function getCartCount(items: CartItem[]) {
+  return getCartQuantity(items);
+}
 
 type CartState = {
   items: CartItem[];
@@ -43,6 +50,24 @@ function setState(partial: Partial<CartState>) {
   emit();
 }
 
+function clampQuantity(input: CartVariantKey, quantity: number) {
+  const product = getProductById(input.productId);
+  if (!product) return 0;
+  const stock = getSizeStock(product, input.size);
+  if (stock <= 0) return 0;
+  return Math.min(quantity, stock);
+}
+
+function pruneUnknownProducts(items: CartItem[]): CartItem[] {
+  return items
+    .map((item) => {
+      const nextQuantity = clampQuantity(item, item.quantity);
+      if (nextQuantity <= 0) return null;
+      return { ...item, quantity: nextQuantity };
+    })
+    .filter((item): item is CartItem => item !== null);
+}
+
 export const cartStore = {
   subscribe(listener: Listener) {
     listeners.add(listener);
@@ -57,7 +82,7 @@ export const cartStore = {
   hydrate() {
     if (state.hasHydrated) return;
     setState({
-      items: readCartItemsFromStorage(),
+      items: pruneUnknownProducts(readCartItemsFromStorage()),
       hasHydrated: true,
     });
   },
@@ -71,17 +96,23 @@ export const cartStore = {
     setState({ isOpen: !state.isOpen });
   },
   addItem(input: CartVariantKey & { quantity?: number }) {
-    const quantity = input.quantity ?? 1;
-    if (!Number.isInteger(quantity) || quantity <= 0) return;
+    const requested = input.quantity ?? 1;
+    if (!Number.isInteger(requested) || requested <= 0) return;
 
     const key = getCartItemKey(input);
     const existing = state.items.find((item) => getCartItemKey(item) === key);
+    const nextQuantity = clampQuantity(
+      input,
+      (existing?.quantity ?? 0) + requested,
+    );
+
+    if (nextQuantity <= 0) return;
 
     if (existing) {
       setState({
         items: state.items.map((item) =>
           getCartItemKey(item) === key
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, quantity: nextQuantity }
             : item,
         ),
         isOpen: true,
@@ -96,7 +127,7 @@ export const cartStore = {
           productId: input.productId,
           colorId: input.colorId,
           size: input.size,
-          quantity,
+          quantity: nextQuantity,
         },
       ],
       isOpen: true,
@@ -114,10 +145,18 @@ export const cartStore = {
       return;
     }
 
+    const nextQuantity = clampQuantity(input, quantity);
+    if (nextQuantity <= 0) {
+      cartStore.removeItem(input);
+      return;
+    }
+
     const key = getCartItemKey(input);
     setState({
       items: state.items.map((item) =>
-        getCartItemKey(item) === key ? { ...item, quantity } : item,
+        getCartItemKey(item) === key
+          ? { ...item, quantity: nextQuantity }
+          : item,
       ),
     });
   },

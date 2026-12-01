@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 export type WebGLSupportState = "checking" | "supported" | "unsupported";
+
+let cachedClientState: Exclude<WebGLSupportState, "checking"> | null = null;
 
 function detectWebGL(): boolean {
   if (typeof document === "undefined") return false;
@@ -18,12 +20,22 @@ function detectWebGL(): boolean {
   }
 }
 
+function subscribe() {
+  // Capability does not change during the page lifetime.
+  return () => {};
+}
+
+function getClientSnapshot(): WebGLSupportState {
+  if (cachedClientState === null) {
+    cachedClientState = detectWebGL() ? "supported" : "unsupported";
+  }
+  return cachedClientState;
+}
+
+function getServerSnapshot(): WebGLSupportState {
+  return "checking";
+}
+
 export function useWebGLSupport() {
-  const [state, setState] = useState<WebGLSupportState>("checking");
-
-  useEffect(() => {
-    setState(detectWebGL() ? "supported" : "unsupported");
-  }, []);
-
-  return state;
+  return useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
 }

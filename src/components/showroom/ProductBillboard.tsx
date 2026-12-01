@@ -1,8 +1,11 @@
-﻿"use client";
+"use client";
 
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useTexture } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
+import gsap from "gsap";
 import * as THREE from "three";
+import { configureShowroomTexture } from "@/lib/textureSetup";
 import { useShowroomStore } from "@/store/showroomStore";
 
 type ProductBillboardProps = {
@@ -22,20 +25,38 @@ export function ProductBillboard({
 }: ProductBillboardProps) {
   const texture = useTexture(src);
   const { isMobile } = useShowroomStore();
+  const materialRef = useRef<THREE.MeshStandardMaterial>(null);
+  const { invalidate } = useThree();
 
   useLayoutEffect(() => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = isMobile ? 2 : 8;
-    texture.generateMipmaps = true;
-    texture.minFilter = THREE.LinearMipmapLinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.needsUpdate = true;
+    configureShowroomTexture(texture, isMobile ? 2 : 8);
   }, [texture, isMobile]);
+
+  useEffect(() => {
+    const material = materialRef.current;
+    if (!material) return;
+
+    const target = new THREE.Color(tint);
+    const tween = gsap.to(material.color, {
+      r: target.r,
+      g: target.g,
+      b: target.b,
+      duration: 0.35,
+      ease: "power2.out",
+      overwrite: "auto",
+      onUpdate: () => invalidate(),
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [tint, invalidate]);
 
   return (
     <mesh>
       <planeGeometry args={[width, height]} />
       <meshStandardMaterial
+        ref={materialRef}
         map={texture}
         color={tint}
         transparent

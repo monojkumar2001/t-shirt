@@ -12,6 +12,7 @@ import { useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import * as THREE from "three";
 import { ProductBillboard } from "@/components/showroom/ProductBillboard";
+import { motionDuration, motionEase } from "@/lib/motion";
 import {
   getProductDisplaySrc,
   getProductMaterialTint,
@@ -133,8 +134,8 @@ export function ProductCard3D({
       x: ox,
       y: oy,
       z: oz,
-      duration: 0.38,
-      ease: "power3.out",
+      duration: motionDuration(0.38),
+      ease: motionEase("power3.out"),
       overwrite: "auto",
       onUpdate: () => invalidate(),
     });
@@ -150,8 +151,8 @@ export function ProductCard3D({
             x: targetScale,
             y: targetScale,
             z: targetScale,
-            duration: 0.48,
-            ease: "back.out(1.7)",
+            duration: motionDuration(0.48),
+            ease: motionEase("back.out(1.7)"),
             overwrite: "auto",
             onUpdate: () => invalidate(),
           },
@@ -160,8 +161,8 @@ export function ProductCard3D({
           x: targetScale,
           y: targetScale,
           z: targetScale,
-          duration: 0.38,
-          ease: "power3.out",
+          duration: motionDuration(0.38),
+          ease: motionEase("power3.out"),
           overwrite: "auto",
           onUpdate: () => invalidate(),
         });
@@ -182,8 +183,8 @@ export function ProductCard3D({
     const tween = gsap.to(material, {
       opacity: isSelected ? 0.5 : isHovered ? 0.28 : 0,
       emissiveIntensity: isSelected ? 0.9 : isHovered ? 0.4 : 0,
-      duration: 0.3,
-      ease: "power2.out",
+      duration: motionDuration(0.3),
+      ease: motionEase("power2.out"),
       overwrite: "auto",
       onUpdate: () => invalidate(),
     });
@@ -237,7 +238,6 @@ export function ProductCard3D({
         <group position={billboardPosition}>
           <Suspense fallback={null}>
             <ProductBillboard
-              key={displaySrc}
               src={displaySrc}
               width={product.model.width}
               height={product.model.height}

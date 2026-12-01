@@ -14,6 +14,7 @@ const Showroom = dynamic(
 export default function HomePage() {
   return (
     <main className="app-shell">
+      <h1 className="sr-only">Vitrine Premium 3D Virtual Fashion Store</h1>
       <LoadingScreen />
       <Showroom />
       <StoreChrome />

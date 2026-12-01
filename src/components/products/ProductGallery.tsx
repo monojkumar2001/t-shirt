@@ -42,7 +42,7 @@ export function ProductGallery({
   const goTo = (next: number) => {
     setFading(true);
     window.setTimeout(() => {
-      setIndex(next);
+      setIndex(((next % safeSlides.length) + safeSlides.length) % safeSlides.length);
       setFading(false);
     }, 140);
   };
@@ -70,16 +70,14 @@ export function ProductGallery({
             <button
               type="button"
               aria-label="Previous image"
-              onClick={() =>
-                goTo((index - 1 + safeSlides.length) % safeSlides.length)
-              }
+              onClick={() => goTo(index - 1)}
             >
               <ChevronLeft size={16} />
             </button>
             <button
               type="button"
               aria-label="Next image"
-              onClick={() => goTo((index + 1) % safeSlides.length)}
+              onClick={() => goTo(index + 1)}
             >
               <ChevronRight size={16} />
             </button>
@@ -88,7 +86,11 @@ export function ProductGallery({
       </div>
 
       {safeSlides.length > 1 && (
-        <div className="product-gallery__thumbs" role="tablist" aria-label="Product images">
+        <div
+          className="product-gallery__thumbs"
+          role="tablist"
+          aria-label="Product images"
+        >
           {safeSlides.map((slide, thumbIndex) => {
             const active = thumbIndex === index;
             return (

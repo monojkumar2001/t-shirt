@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useLayoutEffect } from "react";
 import { useTexture } from "@react-three/drei";
-import * as THREE from "three";
+import { configureShowroomTexture } from "@/lib/textureSetup";
 
 function PosterFrame({
   src,
@@ -18,7 +18,10 @@ function PosterFrame({
   height?: number;
 }) {
   const texture = useTexture(src);
-  texture.colorSpace = THREE.SRGBColorSpace;
+
+  useLayoutEffect(() => {
+    configureShowroomTexture(texture, 4);
+  }, [texture]);
 
   return (
     <group position={position} rotation={rotation}>

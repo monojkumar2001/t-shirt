@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -414,15 +414,17 @@ export function CameraController() {
   }, [gl, isMobile]);
 
   useEffect(() => {
-    const element = gl.domElement;
-    element.tabIndex = 0;
-    element.setAttribute("role", "application");
-    element.setAttribute(
-      "aria-label",
-      "3D showroom. Arrow keys look around. Alt + Left or Right changes section.",
-    );
-
     const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
       if (interactionLocked.current || animating.current) return;
 
       const step = isMobile ? 0.08 : 0.06;
@@ -471,9 +473,9 @@ export function CameraController() {
       }
     };
 
-    element.addEventListener("keydown", onKeyDown);
-    return () => element.removeEventListener("keydown", onKeyDown);
-  }, [gl, isMobile]);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMobile]);
 
   useFrame(() => {
     const pivot = lookTarget.current;

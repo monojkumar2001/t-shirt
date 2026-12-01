@@ -28,6 +28,7 @@ export function Showroom() {
   useEffect(() => {
     if (webgl === "supported") {
       showroomStore.setWebglSupported(true);
+      showroomStore.setLoadProgress(8);
       preloadShowroomAssets(isMobile);
     } else if (webgl === "unsupported") {
       showroomStore.setWebglSupported(false);
@@ -38,10 +39,18 @@ export function Showroom() {
 
   useEffect(() => {
     if (webgl !== "supported") return;
-    const timer = window.setTimeout(() => {
-      showroomStore.setReady(true);
-    }, 4200);
-    return () => window.clearTimeout(timer);
+
+    const steps = [
+      window.setTimeout(() => showroomStore.setLoadProgress(35), 400),
+      window.setTimeout(() => showroomStore.setLoadProgress(62), 1100),
+      window.setTimeout(() => showroomStore.setLoadProgress(88), 2200),
+      window.setTimeout(() => {
+        showroomStore.setLoadProgress(100);
+        showroomStore.setReady(true);
+      }, 3200),
+    ];
+
+    return () => steps.forEach((id) => window.clearTimeout(id));
   }, [webgl]);
 
   useEffect(() => {
@@ -83,7 +92,14 @@ export function Showroom() {
         performance={{ min: isMobile ? 0.5 : 0.7 }}
         style={{ touchAction: "none" }}
         onCreated={({ gl }) => {
-          gl.domElement.style.touchAction = "none";
+          const canvas = gl.domElement;
+          canvas.style.touchAction = "none";
+          canvas.tabIndex = 0;
+          canvas.setAttribute("role", "application");
+          canvas.setAttribute(
+            "aria-label",
+            "3D showroom. Drag or use arrow keys to look around. Alt + Left or Right changes section.",
+          );
           gl.setClearColor("#E6DCCE");
           window.setTimeout(() => {
             if (showroomStore.getSnapshot().loadProgress < 15) {
@@ -92,8 +108,8 @@ export function Showroom() {
           }, 200);
         }}
       >
-        <Suspense fallback={<LoadingTracker />}>
-          <LoadingTracker />
+        <LoadingTracker />
+        <Suspense fallback={null}>
           <ShowroomScene />
         </Suspense>
       </Canvas>
